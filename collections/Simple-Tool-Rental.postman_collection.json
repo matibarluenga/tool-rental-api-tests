@@ -107,7 +107,13 @@
                   "pm.test(\"Status code is 201\", function () {",
                   "  pm.response.to.have.status(201);",
                   "});",
+                  "",
                   "const json = pm.response.json();",
+                  "",
+                  "pm.test(\"Response contains accessToken\", () => {",
+                  "    pm.expect(json.accessToken).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "",
                   "pm.environment.set(\"accessToken\", json.accessToken);"
                 ]
               }
@@ -201,6 +207,28 @@
         },
         {
           "name": "Get a single order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body contains expected fields\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"orderId\");",
+                  "    pm.expect(jsonData).to.have.property(\"toolId\");",
+                  "    pm.expect(jsonData).to.have.property(\"customerName\");",
+                  "    pm.expect(jsonData).to.have.property(\"invoice\");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "bearer",
