@@ -4,7 +4,7 @@
   "description": "API tests for Simple Tool Rental API using Postman + Newman",
   "main": "index.js",
   "scripts": {
-    "test": "newman run collections/Simple-Tool-Rental.postman_collection.json -e environments/Production.postman_environment.json -r cli,htmlextra --reporter-htmlextra-export reports/report.html"
+    "test": "newman run collections/Simple-Tool-Rental.postman_collection.json -e environments/Production.postman_environment.json -r cli,htmlextra --reporter-htmlextra-export reports/index.html"
   },
   "keywords": [],
   "author": "Matías Barluenga",
