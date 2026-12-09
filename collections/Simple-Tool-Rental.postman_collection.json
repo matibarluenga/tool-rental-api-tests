@@ -2,6 +2,7 @@
   "info": {
     "_postman_id": "ea5f4b30-e6d7-4833-89e0-90443b629a15",
     "name": "Simple-Tool-Rental",
+    "description": "[https://github.com/vdespa/quick-introduction-to-postman/blob/main/simple-tool-rental-api.md](https://github.com/vdespa/quick-introduction-to-postman/blob/main/simple-tool-rental-api.md)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "13041173"
   },
@@ -45,7 +46,32 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 200\", function () {\n    pm.response.to.have.status(200);\n});\n\npm.test(\"Response time is less than 2000ms\", function () {\n    pm.expect(pm.response.responseTime).to.be.below(2000);\n});\n\npm.test(\"Response contains tool objects with required fields\", function () {\n    const jsonData = pm.response.json();\n    pm.expect(jsonData.length).to.be.above(0);\n    jsonData.forEach( (tool)=> {\n        pm.expect(tool).to.have.property('id');\n        pm.expect(tool).to.have.property('name');\n        pm.expect(tool).to.have.property('category');\n        pm.expect(tool).to.have.property('inStock');\n    });\n});"
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response time is less than 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "const jsonData = pm.response.json();",
+                  "pm.test(\"Response contains tool objects with required fields\", function () {",
+                  "    ",
+                  "    pm.expect(jsonData.length).to.be.above(0);",
+                  "    jsonData.forEach( (tool)=> {",
+                  "        pm.expect(tool).to.have.property('id');",
+                  "        pm.expect(tool).to.have.property('name');",
+                  "        pm.expect(tool).to.have.property('category');",
+                  "        pm.expect(tool).to.have.property('inStock');",
+                  "    });",
+                  "",
+                  "   ",
+                  "});",
+                  "const randomTool = jsonData[Math.floor(Math.random() * jsonData.length)];",
+                  "pm.environment.set(\"tool id\", randomTool.id);",
+                  "pm.environment.set(\"tool name\", randomTool.name);",
+                  "",
+                  ""
                 ]
               }
             }
@@ -60,6 +86,154 @@
               ],
               "path": [
                 "tools"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "API Authentication",
+      "item": [
+        {
+          "name": "Register API Client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "const json = pm.response.json();",
+                  "pm.environment.set(\"accessToken\", json.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{   \"clientName\":\"{{$randomFirstName}} {{$randomLastName}}\",\r\n    \"clientEmail\":\"{{$randomEmail}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api-clients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api-clients"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create a new order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Response has correct structure\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData).to.have.property(\"created\", true);",
+                  "    pm.expect(jsonData).to.have.property(\"orderId\");",
+                  "});",
+                  "",
+                  "pm.environment.set(\"orderId\", pm.response.json().orderId);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{   \"toolId\": {{tool id}},\r\n    \"customerName\": \"{{$randomFirstName}} {{$randomLastName}}\",\r\n    \"comment\": \"no comment\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get a single order",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders/:orderId?invoice=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "orders",
+                ":orderId"
+              ],
+              "query": [
+                {
+                  "key": "invoice",
+                  "value": "true"
+                }
+              ],
+              "variable": [
+                {
+                  "key": "orderId",
+                  "value": "{{orderId}}"
+                }
               ]
             }
           },
